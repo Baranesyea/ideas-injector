@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ideas Injector</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0a0a0a;
+      color: #e4e4e7;
+      min-height: 100vh;
+      padding: 2rem;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      color: #fff;
+    }
+    .subtitle {
+      font-size: 0.85rem;
+      color: #71717a;
+      margin-bottom: 2rem;
+    }
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+    label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #a1a1aa;
+      margin-bottom: 0.4rem;
+    }
+    input, textarea, select {
+      width: 100%;
+      background: #18181b;
+      border: 1px solid #27272a;
+      border-radius: 0.5rem;
+      padding: 0.65rem 0.85rem;
+      color: #e4e4e7;
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: #3b82f6;
+    }
+    textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+    .row {
+      display: flex;
+      gap: 0.75rem;
+    }
+    .row > * { flex: 1; }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+    .toggle {
+      width: 44px;
+      height: 24px;
+      background: #27272a;
+      border-radius: 12px;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+    .toggle.active { background: #ef4444; }
+    .toggle::after {
+      content: '';
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      background: #fff;
+      border-radius: 50%;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.2s;
+    }
+    .toggle.active::after { transform: translateX(20px); }
+    .toggle-label {
+      font-size: 0.85rem;
+      color: #a1a1aa;
+    }
+    .toggle-label.active { color: #ef4444; font-weight: 600; }
+
+    /* Bullet points */
+    .bullets-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      margin-bottom: 0.4rem;
+    }
+    .bullet-row {
+      display: flex;
+      gap: 0.4rem;
+      align-items: center;
+    }
+    .bullet-row input { flex: 1; }
+    .bullet-remove {
+      width: 28px;
+      height: 28px;
+      background: transparent;
+      border: 1px solid #3f3f46;
+      border-radius: 0.35rem;
+      color: #71717a;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      transition: all 0.2s;
+    }
+    .bullet-remove:hover { background: #7f1d1d; color: #fca5a5; border-color: #991b1b; }
+    .add-btn {
+      background: transparent;
+      border: 1px dashed #3f3f46;
+      border-radius: 0.35rem;
+      color: #71717a;
+      padding: 0.4rem 0.75rem;
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: all 0.2s;
+    }
+    .add-btn:hover { border-color: #3b82f6; color: #60a5fa; }
+
+    /* Links list */
+    .links-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      margin-bottom: 0.4rem;
+    }
+
+    button.submit {
+      width: 100%;
+      padding: 0.75rem;
+      background: #3b82f6;
+      color: #fff;
+      border: none;
+      border-radius: 0.5rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 1rem;
+    }
+    button.submit:hover { background: #2563eb; }
+    button.submit:disabled { background: #1e3a5f; cursor: not-allowed; }
+
+    .success {
+      background: #052e16;
+      border: 1px solid #166534;
+      color: #4ade80;
+      padding: 0.75rem 1rem;
+      border-radius: 0.5rem;
+      margin-top: 1rem;
+      font-size: 0.85rem;
+      display: none;
+    }
+    .success.show { display: block; }
+    .error {
+      background: #450a0a;
+      border: 1px solid #991b1b;
+      color: #fca5a5;
+      padding: 0.75rem 1rem;
+      border-radius: 0.5rem;
+      margin-top: 1rem;
+      font-size: 0.85rem;
+      display: none;
+    }
+    .error.show { display: block; }
+
+    .endpoint-bar {
+      background: #18181b;
+      border: 1px solid #27272a;
+      border-radius: 0.5rem;
+      padding: 0.5rem 0.75rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .endpoint-bar label { margin: 0; font-size: 0.7rem; }
+    .endpoint-bar input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      font-size: 0.8rem;
+      font-family: monospace;
+      color: #60a5fa;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Ideas Injector</h1>
+    <p class="subtitle">הזרקת רעיונות למערכת Content Publisher</p>
+
+    <div class="endpoint-bar">
+      <label>API:</label>
+      <input type="text" id="endpoint" value="http://localhost:4789/api/ideas-board/inject">
+    </div>
+
+    <form id="ideaForm">
+      <div class="form-group">
+        <label>כותרת *</label>
+        <input type="text" id="title" required placeholder="שם הרעיון..." dir="auto">
+      </div>
+
+      <div class="form-group">
+        <label>תיאור</label>
+        <textarea id="description" placeholder="תיאור מפורט..." dir="auto"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>נקודות למחשבה</label>
+        <div class="bullets-list" id="bulletsList"></div>
+        <button type="button" class="add-btn" onclick="addBullet()">+ נקודה</button>
+      </div>
+
+      <div class="form-group">
+        <label>קישורים</label>
+        <div class="links-list" id="linksList"></div>
+        <button type="button" class="add-btn" onclick="addLink()">+ קישור</button>
+      </div>
+
+      <div class="form-group">
+        <label>הוראות נוספות</label>
+        <textarea id="instructions" placeholder="הנחיות מיוחדות לסוכנים..." dir="auto"></textarea>
+      </div>
+
+      <div class="row">
+        <div class="form-group">
+          <label>מקור</label>
+          <input type="text" id="source" value="human" dir="auto">
+        </div>
+        <div class="form-group">
+          <label>סוג</label>
+          <select id="ideaType">
+            <option value="general">כללי</option>
+            <option value="carousel">קרוסלה</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle" id="urgentToggle" onclick="toggleUrgent()"></div>
+        <span class="toggle-label" id="urgentLabel">דחוף (Time Sensitive)</span>
+      </div>
+
+      <!-- Carousel slides (shown when type=carousel) -->
+      <div id="carouselSection" style="display:none">
+        <div class="form-group">
+          <label>שקפי קרוסלה</label>
+          <div id="slidesList"></div>
+          <button type="button" class="add-btn" onclick="addSlide()">+ שקף</button>
+        </div>
+      </div>
+
+      <button type="submit" class="submit" id="submitBtn">שלח רעיון</button>
+    </form>
+
+    <div class="success" id="successMsg"></div>
+    <div class="error" id="errorMsg"></div>
+  </div>
+
+  <script>
+    let urgent = false;
+
+    function toggleUrgent() {
+      urgent = !urgent;
+      document.getElementById('urgentToggle').classList.toggle('active', urgent);
+      document.getElementById('urgentLabel').classList.toggle('active', urgent);
+    }
+
+    function addBullet() {
+      const list = document.getElementById('bulletsList');
+      const row = document.createElement('div');
+      row.className = 'bullet-row';
+      row.innerHTML = `<input type="text" placeholder="נקודה..." dir="auto"><button type="button" class="bullet-remove" onclick="this.parentElement.remove()">×</button>`;
+      list.appendChild(row);
+      row.querySelector('input').focus();
+    }
+
+    function addLink() {
+      const list = document.getElementById('linksList');
+      const row = document.createElement('div');
+      row.className = 'bullet-row';
+      row.innerHTML = `<input type="url" placeholder="https://..." dir="ltr"><button type="button" class="bullet-remove" onclick="this.parentElement.remove()">×</button>`;
+      list.appendChild(row);
+      row.querySelector('input').focus();
+    }
+
+    function addSlide() {
+      const list = document.getElementById('slidesList');
+      const num = list.children.length + 1;
+      const div = document.createElement('div');
+      div.style.cssText = 'background:#18181b;border:1px solid #27272a;border-radius:0.5rem;padding:0.75rem;margin-bottom:0.5rem;position:relative;';
+      div.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+          <span style="font-size:0.75rem;color:#a1a1aa;font-weight:600;">שקף #${num}</span>
+          <button type="button" class="bullet-remove" onclick="this.closest('div[style]').remove()">×</button>
+        </div>
+        <input type="text" placeholder="כותרת שקף..." dir="auto" class="slide-title" style="margin-bottom:0.4rem;">
+        <textarea placeholder="תיאור שקף..." dir="auto" class="slide-desc" style="min-height:50px;"></textarea>
+      `;
+      list.appendChild(div);
+    }
+
+    // Show/hide carousel section
+    document.getElementById('ideaType').addEventListener('change', function() {
+      document.getElementById('carouselSection').style.display = this.value === 'carousel' ? 'block' : 'none';
+    });
+
+    document.getElementById('ideaForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      const successEl = document.getElementById('successMsg');
+      const errorEl = document.getElementById('errorMsg');
+      successEl.classList.remove('show');
+      errorEl.classList.remove('show');
+      btn.disabled = true;
+      btn.textContent = 'שולח...';
+
+      const bullets = [...document.querySelectorAll('#bulletsList input')].map(i => i.value).filter(Boolean);
+      const links = [...document.querySelectorAll('#linksList input')].map(i => i.value).filter(Boolean);
+      const ideaType = document.getElementById('ideaType').value;
+
+      const payload = {
+        title: document.getElementById('title').value,
+        description: document.getElementById('description').value,
+        bulletPoints: bullets,
+        pageLinks: links,
+        instructions: document.getElementById('instructions').value,
+        source: document.getElementById('source').value || 'human',
+        timeSensitive: urgent,
+        ideaType: ideaType,
+      };
+
+      if (ideaType === 'carousel') {
+        const slides = [...document.querySelectorAll('#slidesList > div')].map(div => ({
+          id: 'slide-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          title: div.querySelector('.slide-title').value,
+          description: div.querySelector('.slide-desc').value,
+        }));
+        payload.carouselSlides = slides;
+      }
+
+      try {
+        const endpoint = document.getElementById('endpoint').value;
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          successEl.textContent = `רעיון נשלח בהצלחה! ID: ${data.id}`;
+          successEl.classList.add('show');
+          // Reset form
+          document.getElementById('ideaForm').reset();
+          document.getElementById('bulletsList').innerHTML = '';
+          document.getElementById('linksList').innerHTML = '';
+          document.getElementById('slidesList').innerHTML = '';
+          document.getElementById('carouselSection').style.display = 'none';
+          urgent = false;
+          document.getElementById('urgentToggle').classList.remove('active');
+          document.getElementById('urgentLabel').classList.remove('active');
+        } else {
+          errorEl.textContent = `שגיאה: ${data.error || 'Unknown error'}`;
+          errorEl.classList.add('show');
+        }
+      } catch (err) {
+        errorEl.textContent = `שגיאת חיבור: ${err.message}`;
+        errorEl.classList.add('show');
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'שלח רעיון';
+    });
+  </script>
+</body>
+</html>
